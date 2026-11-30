@@ -8,7 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-class WiseTaskGraphAdapter {
+public class WiseTaskGraphAdapter {
 
     public org.example.Graph toInternalGraph(Graph wiseGraph){
         if (wiseGraph==null){

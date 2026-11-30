@@ -142,6 +142,10 @@ public class Graph {
     private Map<Integer, Integer> vertexConnectedComponent = new HashMap<>();
     private int connectedComponentCnt = 0;//номер цвета первой компоненты (можно поменять на 1)
 
+    public int getConnectedComponentCnt() {
+        return connectedComponentCnt;
+    }
+
     //ребро ориентация
     private Map<Edge, EdgeDirection> edgeDirectionMap = new HashMap<>();
     private void edgeDirectionMapStartInit() {
