@@ -10,9 +10,6 @@ public class Graph {
     private List<Edge> edgeList = new ArrayList<>();//список ребер графа
     private Map<Integer, List<Edge>> adjacencyMap = new HashMap<>();//мапа (ключ-верршина,значение-инцидентные ребра)
 
-    public Graph() {
-    }//пока не понятно какие данные поступают на вход вероятно файл
-    // ,думаю написать отдлеьный конструтор если надо будет данные с файла, а по умолчанию  оставить таким
 
     public Graph(List edgeList, Map adjacencyMap) {//констуктор для тестов
         this.edgeList = edgeList;
