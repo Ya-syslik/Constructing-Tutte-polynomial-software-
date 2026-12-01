@@ -14,8 +14,7 @@ public class TuttePlugin implements GraphCharacteristic {
 
         int n = internalGraph.getAdjacencyMap().size();
         int m = internalGraph.getEdgeList().size();
-        internalGraph.recalculateConnectedComponentCnt();
-        int k = internalGraph.getConnectedComponentCnt();
+        int k = internalGraph.calculateConnectedComponentCnt();
 
         Polynomial2D tutte = new TutteCompute().compute(internalGraph);
         TutteAnalys analys = new TutteAnalys(tutte, n, m, k);

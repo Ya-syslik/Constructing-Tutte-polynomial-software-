@@ -27,7 +27,7 @@ class TuttePluginTest {
             "k4.json, 16",
             "c4.json, 4",
             "p4.json, 1",
-            "'forest(k3+vertex).json', 3",
+            "'forest(k3+vertex).json', 0",
             "'multy(2 vertex_3 edges).json', 3"
     })
     void shouldRunTuttePluginOnGraphs(String fileName, int expectedValue) throws Exception {

@@ -1,9 +1,6 @@
 package org.example;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class Graph {
 
@@ -140,15 +137,9 @@ public class Graph {
 
     //вершина-номер (цвет) компоненты связности
     private Map<Integer, Integer> vertexConnectedComponent = new HashMap<>();
-    private int connectedComponentCnt = 0;//номер цвета первой компоненты (можно поменять на 1)
+    private int blocksCnt = 0;//номер цвета первой компоненты (можно поменять на 1)
 
 
-    public void recalculateConnectedComponentCnt(){
-        this.bridgeSearch();
-    }
-    public int getConnectedComponentCnt() {
-        return connectedComponentCnt;
-    }
 
     //ребро ориентация
     private Map<Edge, EdgeDirection> edgeDirectionMap = new HashMap<>();
@@ -163,6 +154,12 @@ public class Graph {
 
     public List<Edge> bridgeSearch(){//поиск мостов с алгоритмом DFS
         List <Edge> bridgeList=new ArrayList<>();
+
+        // Сбрасываем результаты предыдущих обходов
+        vertexColorMap.clear();
+        edgeDirectionMap.clear();
+        vertexConnectedComponent.clear();
+        vertexOrder.clear();
 
         vertexColorMapStartInit();
         edgeDirectionMapStartInit();
@@ -181,9 +178,9 @@ public class Graph {
             // (которые находятся во время второго прохода)
             if (!vertexConnectedComponent.containsKey(vertex)) {
                 //создаем новую компоненту связности
-                vertexConnectedComponent.put(vertex,connectedComponentCnt);
-                findConnectedComp(vertex,connectedComponentCnt);
-                connectedComponentCnt++;
+                vertexConnectedComponent.put(vertex, blocksCnt);
+                findConnectedComp(vertex, blocksCnt);
+                blocksCnt++;
             }
         }
 
@@ -254,6 +251,33 @@ public class Graph {
                 findConnectedComp(neighbourByWay,  connectedComponentCnt);
             }
         }
+    }
+
+    // DFS для поиска компонент связности
+    public int calculateConnectedComponentCnt() {
+
+        // Инициализируем все вершины как непосещённые
+        vertexColorMapStartInit();
+
+        // Количество компонент связности
+        int count = 0;
+
+        // Перебираем все вершины графа
+        for (int vertex : adjacencyMap.keySet()) {
+
+            // Если вершина ещё не посещена
+            if (vertexColorMap.get(vertex) == VertexColor.WHITE) {
+
+                // Запускаем DFS из новой вершины
+                // Он обойдёт всю её компоненту связности
+                orientingDFS(vertex);
+
+                // Увеличиваем количество компонент
+                count++;
+            }
+        }
+
+        return count;
     }
 
 }
