@@ -4,12 +4,12 @@ import org.example.TutteAnalys;
 import org.example.TutteCompute;
 import org.example.WiseTaskGraphAdapter;
 import ru.leti.wise.task.graph.model.Graph;
-import ru.leti.wise.task.plugin.graph.GraphCharacteristic;
+import ru.leti.wise.task.plugin.graph.GraphInterpretation;
 
-public class TuttePlugin implements GraphCharacteristic {
+public class TuttePlugin implements GraphInterpretation {
 
     @Override
-    public int run(Graph graph) {
+    public String run(Graph graph) {
         org.example.Graph internalGraph = new WiseTaskGraphAdapter().toInternalGraph(graph);
 
         int n = internalGraph.getAdjacencyMap().size();
@@ -19,10 +19,9 @@ public class TuttePlugin implements GraphCharacteristic {
         Polynomial2D tutte = new TutteCompute().compute(internalGraph);
         TutteAnalys analys = new TutteAnalys(tutte, n, m, k);
 
-        //String report = buildReport(analys);
-        //System.out.println(report);
+        String report = buildReport(analys);
 
-        return analys.spanningTreeCount().intValueExact();
+        return report;
     }
 
     // Собирает единый текстовый отчёт со всеми вычисленными многочленами, свойствами и числовыми характеристиками графа.
@@ -35,24 +34,41 @@ public class TuttePlugin implements GraphCharacteristic {
 
         // Объединяем все показатели в многострочный текст
         return String.join("\n",
-                // Многочлены от двух и одной переменной.
+                // Многочлены от двух и одной переменной
                 "Многочлен Татта T(x, y): " + analys.getTuttePolynomial(),
-                "Двойственный многочлен Татта T*(x, y): " + dual,
+                // Для плоского графа G - многочлен Татта его двойственного графа
+                "Многочлен Татта T(y, x): " + dual,
                 "Хроматический многочлен P(q): " + chromatic,
                 "Потоковый многочлен F(q): " + flow,
 
-                // Структурные свойства графа (наличие петель, мостов и минимальное число цветов).
+                // Структурные свойства графа (наличие петель, мостов и минимальное число цветов)
                 "Хроматическое число: " + chi,
                 "Наличие петель: " + analys.hasLoops(),
                 "Наличие мостов: " + analys.hasBridges(),
 
-                // Частные значения T(x, y) в ключевых точках
-                "Остовные деревья T(1, 1): " + analys.spanningTreeCount(),
+                // У связного графа число остовных деревьев равно T(1, 1)
+                // У несвязного графа общего остовного дерева нет, поэтому выводим 0
+                "Остовные деревья: " + analys.spanningTreeCount(),
+
+                // По одному остовному дереву в каждой компоненте связности
                 "Максимальные остовные леса T(1, 1): " + analys.maximalSpanningForestCount(),
+
+                // Оставляем все вершины и выбираем любой набор рёбер без циклов
                 "Все остовные леса T(2, 1): " + analys.spanningForestCount(),
-                "Остовные подграфы с сохранением компонент T(1, 2): " + analys.componentPreservingSpanningSubgraphCount(),
+
+                // Оставляем все вершины
+                // Убираем рёбра так, чтобы ни одна компонента связности не распалась
+                "Остовные подграфы с сохранением компонент T(1, 2): "
+                        + analys.componentPreservingSpanningSubgraphCount(),
+
+                // Направляем рёбра так, чтобы не было направленных циклов
                 "Ациклические ориентации T(2, 0): " + analys.acyclicOrientationCount(),
+
+                // Каждое ребро лежит на направленном цикле
                 "Вполне циклические ориентации T(0, 2): " + analys.totallyCyclicOrientationCount(),
+
+                // Оставляем все вершины и выбираем любые рёбра
+                // Можно не брать ни одного ребра
                 "Все остовные подграфы T(2, 2): " + analys.spanningSubgraphCount()
         );
     }
